@@ -8,6 +8,7 @@ import styles from "./ticTacToe.module.scss";
 const { Title, Text } = Typography;
 
 const TicTacToe: React.FC = () => {
+
   const [gameSession, setGameSession] = useState<GameSession | null>(null);
   const [loading, setLoading] = useState(false);
   const [gameLoading, setGameLoading] = useState(false);

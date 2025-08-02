@@ -19,6 +19,7 @@ const SignInPage: React.FC = () => {
 
   useEffect(() => {
     // Only redirect to /app if we're on the sign-in page and authenticated
+    console.log("isAuthenticated in sigin page", isAuthenticated);
     if (isAuthenticated && location.pathname === "/") {
       navigate("/app");
     }
