@@ -12,11 +12,15 @@ interface AuthState {
   error: string | null;
 }
 
+// Check if tokens exist to determine initial authentication state
+const hasAccessToken = localStorage.getItem(CONSTANTS.ACCESS_TOKEN_NAME);
+const hasRefreshToken = localStorage.getItem(CONSTANTS.REFRESH_TOKEN_NAME);
+
 const initialState: AuthState = {
-  isAuthenticated: false,
+  isAuthenticated: !!(hasAccessToken && hasRefreshToken), // Set to true if both tokens exist
   user: null,
-  accessToken: localStorage.getItem(CONSTANTS.ACCESS_TOKEN_NAME),
-  refreshToken: localStorage.getItem(CONSTANTS.REFRESH_TOKEN_NAME),
+  accessToken: hasAccessToken,
+  refreshToken: hasRefreshToken,
   loading: false,
   error: null,
 };
