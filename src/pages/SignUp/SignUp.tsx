@@ -1,8 +1,9 @@
-import React from "react";
-import { LockOutlined, UserOutlined, MailOutlined } from "@ant-design/icons";
+import React, { useEffect } from "react";
+import { LockOutlined, MailOutlined } from "@ant-design/icons";
 import { Button, Form, Input, notification, Card } from "antd";
-import { useAuthContext } from "../../hooks/auth";
 import { Link, useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { signUp, clearError } from "../../store/slices/authSlice";
 import { AppUtils } from "../../utils/app.utils";
 import { ALERT_TYPE } from "../../types/alert.type";
 import { Typography } from "antd";
@@ -11,21 +12,34 @@ const { Text } = Typography;
 
 const SignUpPage: React.FC = () => {
   const navigate = useNavigate();
-
-  const { signUp } = useAuthContext();
+  const dispatch = useAppDispatch();
+  const { loading, error, isAuthenticated } = useAppSelector((state) => state.auth);
 
   const [api, contextHolder] = notification.useNotification();
 
-  const onFinish = async (values: any) => {
-    try {
-      await signUp(values);
+  useEffect(() => {
+    if (isAuthenticated) {
       navigate("/app");
-    } catch (e: any) {
+    }
+  }, [isAuthenticated, navigate]);
+
+  useEffect(() => {
+    if (error) {
       AppUtils.openNotification(ALERT_TYPE.ERROR, api, {
         message: "Error",
-        description: e.message,
+        description: error,
         placement: "topRight",
       });
+      dispatch(clearError());
+    }
+  }, [error, api, dispatch]);
+
+  const onFinish = async (values: any) => {
+    try {
+      await dispatch(signUp(values)).unwrap();
+      navigate("/app");
+    } catch (e: any) {
+      // Error is handled by the useEffect above
     }
   };
 
@@ -38,43 +52,34 @@ const SignUpPage: React.FC = () => {
             Sign Up
           </Text>
           <Form
-            name="login"
+            name="signup"
             initialValues={{ remember: true }}
             style={{ maxWidth: 360 }}
             onFinish={onFinish}
           >
             <Form.Item
-              name="name"
-              rules={[
-                { required: true, message: "Please input your full name!" },
-              ]}
-            >
-              <Input prefix={<UserOutlined />} placeholder="Name" />
-            </Form.Item>
-
-            <Form.Item
               name="email"
-              rules={[
-                { required: true, message: "Please input your email!" },
-                {
-                  type: "email",
-                  message: "Please enter a valid email address!",
-                },
-              ]}
+              // rules={[
+              //   { required: true, message: "Please input your email!" },
+              //   {
+              //     type: "email",
+              //     message: "Please enter a valid email address!",
+              //   },
+              // ]}
             >
               <Input prefix={<MailOutlined />} placeholder="Email" />
             </Form.Item>
             <Form.Item
               name="password"
-              rules={[
-                { required: true, message: "Please input your Password!" },
-                {
-                  pattern:
-                    /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/,
-                  message:
-                    "Password must be at least 8 characters long, have at least 1 letter, 1 number, and 1 special character.",
-                },
-              ]}
+              // rules={[
+              //   { required: true, message: "Please input your Password!" },
+              //   {
+              //     pattern:
+              //       /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/,
+              //     message:
+              //       "Password must be at least 8 characters long, have at least 1 letter, 1 number, and 1 special character.",
+              //   },
+              // ]}
             >
               <Input.Password
                 prefix={<LockOutlined />}
@@ -84,7 +89,13 @@ const SignUpPage: React.FC = () => {
             </Form.Item>
 
             <Form.Item>
-              <Button block type="primary" htmlType="submit" className="button">
+              <Button 
+                block 
+                type="primary" 
+                htmlType="submit" 
+                className="button"
+                loading={loading}
+              >
                 Sign Up
               </Button>
               <div className="formFooter">

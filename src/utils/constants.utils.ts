@@ -4,13 +4,14 @@ export const CONSTANTS = {
   APP_PAGE: "/app",
   LOGOUT_ROUTE: "/auth/logout",
   ACCESS_TOKEN_NAME: "accessToken",
+  REFRESH_TOKEN_NAME: "refreshToken",
 };
 
 export const ENDPOINTS = {
   BASE_URL: import.meta.env.VITE_BASE_URL,
   LOGOUT: "/auth/logout",
-  SIGN_IN: "/auth/signin",
-  SIGN_UP: "/auth/signup",
+  SIGN_IN: "/auth/login",
+  SIGN_UP: "/auth/register",
   GET_DASHBOARD_DATA: "/dashboard/data",
   REFRESH_TOKEN: "/auth/refresh",
 };
@@ -23,4 +24,5 @@ export const MESSAGES = {
   SIGN_UP_ERROR_MESSAGE: "An error occurred during Sign Up",
   SIGN_IN_ERROR_MESSAGE: "An error occurred during Sign In",
   LOGOUT_ERROR_MESSAGE: "An error occurred during Logout",
+  REFRESH_TOKEN_ERROR_MESSAGE: "An error occurred during token refresh",
 };

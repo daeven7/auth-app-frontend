@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Layout, Button, notification } from "antd";
 import { UserOutlined, LogoutOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { useAuthContext } from "../../hooks/auth";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { logout, clearError } from "../../store/slices/authSlice";
 import styles from "./navbar.module.scss";
 import { AppUtils } from "../../utils/app.utils";
 import { ALERT_TYPE } from "../../types/alert.type";
@@ -10,19 +11,28 @@ const { Header } = Layout;
 
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { user, loading, error } = useAppSelector((state) => state.auth);
 
-  const { logout, username } = useAuthContext();
   const [api, contextHolder] = notification.useNotification();
-  const onClick = async () => {
-    try {
-      await logout();
-      navigate("/");
-    } catch (e: any) {
+
+  useEffect(() => {
+    if (error) {
       AppUtils.openNotification(ALERT_TYPE.ERROR, api, {
         message: "Error",
-        description: e.message,
+        description: error,
         placement: "topRight",
       });
+      dispatch(clearError());
+    }
+  }, [error, api, dispatch]);
+
+  const onClick = async () => {
+    try {
+      await dispatch(logout()).unwrap();
+      navigate("/");
+    } catch (e: any) {
+      // Error is handled by the useEffect above
     }
   };
 
@@ -37,11 +47,12 @@ const Navbar: React.FC = () => {
               icon={<LogoutOutlined />}
               onClick={onClick}
               className={styles.navBarButton}
+              loading={loading}
             >
               Logout
             </Button>
             <Button icon={<UserOutlined />} className={styles.navBarButton}>
-              {username}
+              {user?.email || "User"}
             </Button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { ENDPOINTS } from "../utils/constants.utils";
+import { ENDPOINTS, CONSTANTS } from "../utils/constants.utils";
 
 const api = axios.create({
   baseURL: ENDPOINTS.BASE_URL,
@@ -10,9 +10,9 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem(CONSTANTS.ACCESS_TOKEN_NAME);
     if (accessToken) {
-      config.headers.Authorization = `Bearer ${accessToken}`; // set in header
+      config.headers.Authorization = `Bearer ${accessToken}`;
     }
     return config;
   },
@@ -27,24 +27,38 @@ api.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
-    if (error.response.status === 401 && !originalRequest._retry) {
+    
+    if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
+        const refreshToken = localStorage.getItem(CONSTANTS.REFRESH_TOKEN_NAME);
+        
+        if (!refreshToken) {
+          // No refresh token available, redirect to login
+          window.location.href = '/';
+          return Promise.reject(error);
+        }
+
         const response = await axios.post(
           `${ENDPOINTS.BASE_URL}${ENDPOINTS.REFRESH_TOKEN}`,
-          {},
-          {
-            withCredentials: true,
-          }
+          { refreshToken }
         );
 
         const newAccessToken = response.data.accessToken;
-        localStorage.setItem("accessToken", newAccessToken);
+        const newRefreshToken = response.data.refreshToken;
+        
+        localStorage.setItem(CONSTANTS.ACCESS_TOKEN_NAME, newAccessToken);
+        localStorage.setItem(CONSTANTS.REFRESH_TOKEN_NAME, newRefreshToken);
+        
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return axios(originalRequest);
-      } catch (error) {
-        console.error(error);
+      } catch (refreshError) {
+        // Refresh failed, clear tokens and redirect to login
+        localStorage.removeItem(CONSTANTS.ACCESS_TOKEN_NAME);
+        localStorage.removeItem(CONSTANTS.REFRESH_TOKEN_NAME);
+        window.location.href = '/';
+        return Promise.reject(error);
       }
     }
 

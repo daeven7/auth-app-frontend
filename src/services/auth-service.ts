@@ -1,54 +1,83 @@
 import api from "../config/axiosConfig";
-import { SignInData, SignUpData, TokenData } from "../types/auth.type";
+import { 
+  SignInData, 
+  SignUpData, 
+  AuthResponse, 
+  SignUpResponse, 
+  RefreshTokenRequest,
+  RefreshTokenResponse 
+} from "../types/auth.type";
 import { CONSTANTS, ENDPOINTS, MESSAGES } from "../utils/constants.utils";
-import { queryClient } from "../config/queryClientConfig";
 
 export const authService = {
-  signUp: async (userInfo: SignUpData) => {
+  signUp: async (userInfo: SignUpData): Promise<SignUpResponse> => {
     try {
-      const { data } = await api.post<TokenData>(
+      const { data } = await api.post<SignUpResponse>(
         ENDPOINTS.SIGN_UP,
         {
           ...userInfo,
-        },
-        { withCredentials: true }
+        }
       );
-      localStorage.setItem(CONSTANTS.ACCESS_TOKEN_NAME, data.accessToken);
+      return data;
     } catch (error: any) {
       throw new Error(
-        error.response?.data?.message || MESSAGES.SIGN_UP_ERROR_MESSAGE
+        error.response?.data?.error || error.response?.data?.message || MESSAGES.SIGN_UP_ERROR_MESSAGE
       );
     }
   },
 
-  signIn: async (userData: SignInData) => {
+  signIn: async (userData: SignInData): Promise<AuthResponse> => {
     try {
-      const { data } = await api.post<TokenData>(
+      const { data } = await api.post<AuthResponse>(
         ENDPOINTS.SIGN_IN,
         {
           ...userData,
-        },
-        { withCredentials: true }
+        }
       );
+      
+      // Store tokens in localStorage
       localStorage.setItem(CONSTANTS.ACCESS_TOKEN_NAME, data.accessToken);
+      localStorage.setItem(CONSTANTS.REFRESH_TOKEN_NAME, data.refreshToken);
+      
+      return data;
     } catch (error: any) {
       throw new Error(
-        error.response?.data?.message || MESSAGES.SIGN_IN_ERROR_MESSAGE
+        error.response?.data?.error || error.response?.data?.message || MESSAGES.SIGN_IN_ERROR_MESSAGE
+      );
+    }
+  },
+
+  refreshToken: async (refreshToken: string): Promise<RefreshTokenResponse> => {
+    try {
+      const { data } = await api.post<RefreshTokenResponse>(
+        ENDPOINTS.REFRESH_TOKEN,
+        {
+          refreshToken,
+        }
+      );
+      
+      // Update tokens in localStorage
+      localStorage.setItem(CONSTANTS.ACCESS_TOKEN_NAME, data.accessToken);
+      localStorage.setItem(CONSTANTS.REFRESH_TOKEN_NAME, data.refreshToken);
+      
+      return data;
+    } catch (error: any) {
+      throw new Error(
+        error.response?.data?.error || error.response?.data?.message || MESSAGES.REFRESH_TOKEN_ERROR_MESSAGE
       );
     }
   },
 
   logout: async () => {
-    try{
-      queryClient.removeQueries();
+    try {
       localStorage.removeItem(CONSTANTS.ACCESS_TOKEN_NAME);
-      await api.post(ENDPOINTS.LOGOUT, {}, { withCredentials: true });
+      localStorage.removeItem(CONSTANTS.REFRESH_TOKEN_NAME);
+      await api.post(ENDPOINTS.LOGOUT, {});
       return;
-    }catch (error: any) {
+    } catch (error: any) {
       throw new Error(
-        error.response?.data?.message || MESSAGES.LOGOUT_ERROR_MESSAGE
+        error.response?.data?.error || error.response?.data?.message || MESSAGES.LOGOUT_ERROR_MESSAGE
       );
     }
-    
   },
 };

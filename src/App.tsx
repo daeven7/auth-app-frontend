@@ -5,8 +5,13 @@ import { SignUpPage } from "./pages/SignUp";
 import { SignInPage } from "./pages/SignIn";
 import { Dashboard } from "./pages/Dashboard";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { useAuthCheck } from "./hooks/useAuthCheck";
+import TicTacToe from "./pages/TicTacToe";
 
 function App() {
+  // Check authentication status on app load
+  useAuthCheck();
+
   return (
     <div className="app">
       <Routes>
@@ -20,9 +25,18 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/tic-tac-toe"
+          element={
+            <ProtectedRoute>
+              <TicTacToe />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </div>
   );
 }
 
 export default App;
+
