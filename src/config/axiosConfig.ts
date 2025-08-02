@@ -28,7 +28,12 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Don't attempt token refresh for authentication endpoints
+    const isAuthEndpoint = originalRequest.url?.includes('/auth/login') || 
+                          originalRequest.url?.includes('/auth/register');
+    
+    // Handle both 401 and 403 for token refresh (some backends return 403 for expired tokens)
+    if ((error.response?.status === 401 || error.response?.status === 403) && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
 
       try {
