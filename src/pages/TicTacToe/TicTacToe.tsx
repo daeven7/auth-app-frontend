@@ -4,6 +4,7 @@ import { PlusOutlined } from "@ant-design/icons";
 import { gameService } from "../../services/game-service";
 import { GameSession } from "../../types/game.type";
 import styles from "./ticTacToe.module.scss";
+import { Navbar } from "../../components/Navbar";
 
 const { Title, Text } = Typography;
 
@@ -25,7 +26,6 @@ const TicTacToe: React.FC = () => {
       const response = await gameService.getCurrentGame();
       setGameSession(response.gameSession);
     } catch (error: any) {
-      // If no active game, that's fine - user needs to start a new one
       if (error.message.includes("No active game session")) {
         setGameSession(null);
       } else {
@@ -40,12 +40,18 @@ const TicTacToe: React.FC = () => {
     try {
       setGameLoading(true);
       setShowStartModal(false);
-      // Start a new game with selected option
+
+      // Start a new game
       await gameService.startGame(isComputerFirst);
-      // Get the current game state
+      
+      // Get the current game state (this will include computer's move if computer went first)
       const response = await gameService.getCurrentGame();
       setGameSession(response.gameSession);
-      showSuccess("New game started!", `Game started with ${isComputerFirst ? 'computer' : 'you'} going first`);
+
+      showSuccess(
+        "New game started!",
+        `Game started with ${isComputerFirst ? "computer" : "you"} going first`
+      );
     } catch (error: any) {
       showError("Failed to start new game", error.message);
     } finally {
@@ -53,21 +59,15 @@ const TicTacToe: React.FC = () => {
     }
   };
 
-  const startGame = async (isComputerFirst: boolean) => {
-    try {
-      setGameLoading(true);
-      const response = await gameService.startGame(isComputerFirst);
-      setGameSession(response.gameSession);
-      showSuccess("Game started!", `Game started with ${isComputerFirst ? 'computer' : 'you'} going first`);
-    } catch (error: any) {
-      showError("Failed to start game", error.message);
-    } finally {
-      setGameLoading(false);
-    }
-  };
-
   const makeMove = async (row: number, col: number) => {
-    if (!gameSession || gameSession.gameState.isOver || gameSession.currentPlayer === "O") {
+    if (!gameSession || gameSession.gameState.isOver) return;
+
+    // Determine if it's user's turn based on currentPlayer
+    // User is "O" when computer goes first, "X" when user goes first
+    const isUserTurn = gameSession.currentPlayer === (gameSession.isComputerFirst ? "O" : "X");
+    
+    if (!isUserTurn) {
+      showError("Not your turn", "Please wait for the computer to make its move");
       return;
     }
 
@@ -75,11 +75,13 @@ const TicTacToe: React.FC = () => {
       setGameLoading(true);
       const response = await gameService.makeMove(row, col);
       setGameSession(response.gameSession);
-      
-      // Check if game is over
+
       if (response.gameSession.gameState.isOver) {
         if (response.gameSession.gameState.winner) {
-          showSuccess("Game Over!", `Winner: ${response.gameSession.gameState.winner}`);
+          showSuccess(
+            "Game Over!",
+            `Winner: ${response.gameSession.gameState.winner}`
+          );
         } else if (response.gameSession.gameState.isDraw) {
           showSuccess("Game Over!", "It's a draw!");
         }
@@ -108,15 +110,20 @@ const TicTacToe: React.FC = () => {
   };
 
   const renderCell = (value: string, row: number, col: number) => {
-    const isClickable = gameSession && 
-                       !gameSession.gameState.isOver && 
-                       gameSession.currentPlayer === "X" && 
-                       value === "";
+    if (!gameSession) return null;
+
+    // Determine if it's user's turn
+    const isUserTurn = gameSession.currentPlayer === (gameSession.isComputerFirst ? "O" : "X");
+    
+    const isClickable =
+      !gameSession.gameState.isOver &&
+      isUserTurn &&
+      value === "";
 
     return (
       <div
         key={`${row}-${col}`}
-        className={`${styles.cell} ${isClickable ? styles.clickable : ''}`}
+        className={`${styles.cell} ${isClickable ? styles.clickable : ""}`}
         onClick={() => isClickable && makeMove(row, col)}
       >
         <span className={styles.cellValue}>{value}</span>
@@ -131,7 +138,9 @@ const TicTacToe: React.FC = () => {
       <div className={styles.board}>
         {gameSession.board.map((row, rowIndex) => (
           <div key={rowIndex} className={styles.row}>
-            {row.map((cell, colIndex) => renderCell(cell, rowIndex, colIndex))}
+            {row.map((cell, colIndex) =>
+              renderCell(cell, rowIndex, colIndex)
+            )}
           </div>
         ))}
       </div>
@@ -141,10 +150,23 @@ const TicTacToe: React.FC = () => {
   const renderGameInfo = () => {
     if (!gameSession) return null;
 
+    // Determine user's symbol based on who went first
+    const userSymbol = gameSession.isComputerFirst ? "O" : "X";
+    const computerSymbol = gameSession.isComputerFirst ? "X" : "O";
+    
+    // Determine if it's user's turn
+    const isUserTurn = gameSession.currentPlayer === userSymbol;
+    const turnMessage = isUserTurn ? `Your turn (${userSymbol})` : `Computer's turn (${computerSymbol})`;
+
     return (
       <div className={styles.gameInfo}>
+        <Text strong>You are: {userSymbol}</Text>
+        <Text strong>Computer is: {computerSymbol}</Text>
         <Text strong>Current Player: {gameSession.currentPlayer}</Text>
-        <Text>Game State: {gameSession.gameState.isOver ? 'Game Over' : 'In Progress'}</Text>
+        <Text>{turnMessage}</Text>
+        <Text>
+          Game State: {gameSession.gameState.isOver ? "Game Over" : "In Progress"}
+        </Text>
         {gameSession.gameState.winner && (
           <Text type="success">Winner: {gameSession.gameState.winner}</Text>
         )}
@@ -162,23 +184,23 @@ const TicTacToe: React.FC = () => {
       <div className={styles.startGameSection}>
         <Title level={3}>Start New Game</Title>
         <div className={styles.startButtons}>
-          <Button 
-            type="primary" 
+          <Button
+            type="primary"
             size="large"
-            onClick={() => startGame(false)}
+            onClick={() => startNewGame(false)}
             loading={gameLoading}
             disabled={gameLoading}
           >
             I Go First (X)
           </Button>
-          <Button 
-            type="default" 
+          <Button
+            type="default"
             size="large"
-            onClick={() => startGame(true)}
+            onClick={() => startNewGame(true)}
             loading={gameLoading}
             disabled={gameLoading}
           >
-            Computer Goes First (O)
+            Computer Goes First (X)
           </Button>
         </div>
       </div>
@@ -194,13 +216,15 @@ const TicTacToe: React.FC = () => {
   }
 
   return (
+    <>
+    <Navbar/>
     <div className={styles.container}>
       {contextHolder}
       <Card className={styles.gameCard}>
         <div className={styles.header}>
           <Title level={2}>Tic Tac Toe</Title>
-          <Button 
-            icon={<PlusOutlined />} 
+          <Button
+            icon={<PlusOutlined />}
             onClick={() => setShowStartModal(true)}
             loading={gameLoading}
             disabled={gameLoading}
@@ -215,11 +239,11 @@ const TicTacToe: React.FC = () => {
           <>
             {renderGameInfo()}
             {renderBoard()}
-            
+
             {gameSession.gameState.isOver && (
               <div className={styles.gameOverSection}>
-                <Button 
-                  type="primary" 
+                <Button
+                  type="primary"
                   onClick={() => setGameSession(null)}
                   size="large"
                 >
@@ -246,13 +270,15 @@ const TicTacToe: React.FC = () => {
         footer={null}
         centered
       >
-        <div style={{ textAlign: 'center', padding: '20px 0' }}>
-          <Text style={{ fontSize: '16px', marginBottom: '20px', display: 'block' }}>
+        <div style={{ textAlign: "center", padding: "20px 0" }}>
+          <Text
+            style={{ fontSize: "16px", marginBottom: "20px", display: "block" }}
+          >
             Who should go first?
           </Text>
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-            <Button 
-              type="primary" 
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+            <Button
+              type="primary"
               size="large"
               onClick={() => startNewGame(false)}
               loading={gameLoading}
@@ -260,20 +286,21 @@ const TicTacToe: React.FC = () => {
             >
               I Go First (X)
             </Button>
-            <Button 
-              type="default" 
+            <Button
+              type="default"
               size="large"
               onClick={() => startNewGame(true)}
               loading={gameLoading}
               disabled={gameLoading}
             >
-              Computer Goes First (O)
+              Computer Goes First (X)
             </Button>
           </div>
         </div>
       </Modal>
     </div>
+    </>
   );
 };
 
-export default TicTacToe; 
+export default TicTacToe;
