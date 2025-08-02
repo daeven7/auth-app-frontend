@@ -40,16 +40,6 @@
   flex-wrap: wrap;
 }
 
-// .gameInfo {
-//   display: flex;
-//   flex-direction: column;
-//   gap: 8px;
-//   margin-bottom: 24px;
-//   padding: 16px;
-//   background: #f0f8ff;
-//   border-radius: 8px;
-//   border-left: 4px solid #1890ff;
-// }
 
 .board {
   display: grid;
@@ -109,11 +99,11 @@
 
 .gameOverSection {
   text-align: center;
-  margin-top: 24px;
-  padding: 16px;
-  background: #fff7e6;
-  border-radius: 8px;
-  border: 1px solid #ffd591;
+  // margin-top: 24px;
+  // padding: 16px;
+  // background: #fff7e6;
+  // border-radius: 8px;
+  // border: 1px solid #ffd591;
 }
 
 .loadingOverlay {

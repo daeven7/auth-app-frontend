@@ -21,9 +21,6 @@ export const dashboardService = {
   },
 
   getUserStats: async (): Promise<GameStatsResponse> => {
-    // const { data } = await api.get<void>(ENDPOINTS.GET_DASHBOARD_DATA);
-    // return data;
-    // return "Hello World";
     const { data } = await api.get("http://localhost:3000/api/game/stats");
     console.log(data);
     return data;

@@ -51,9 +51,9 @@ const Navbar: React.FC = () => {
             >
               Logout
             </Button>
-            <Button icon={<UserOutlined />} className={styles.navBarButton}>
+            {/* <Button icon={<UserOutlined />} className={styles.navBarButton}>
               {user?.email || "User"}
-            </Button>
+            </Button> */}
           </div>
         </div>
       </Header>
