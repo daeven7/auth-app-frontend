@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { Button, Card, Typography, notification, Spin, Modal } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, DashboardOutlined } from "@ant-design/icons";
 import { gameService } from "../../services/game-service";
 import { GameSession } from "../../types/game.type";
 import styles from "./ticTacToe.module.scss";
 import { Navbar } from "../../components/Navbar";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
 
 const TicTacToe: React.FC = () => {
+  const navigate = useNavigate();
   const [gameSession, setGameSession] = useState<GameSession | null>(null);
   const [loading, setLoading] = useState(false);
   const [gameLoading, setGameLoading] = useState(false);
-  const [showStartModal, setShowStartModal] = useState(false);
+  // const [showStartModal, setShowStartModal] = useState(false);
   const [api, contextHolder] = notification.useNotification();
 
   // Load current game on component mount
@@ -36,10 +38,11 @@ const TicTacToe: React.FC = () => {
     }
   };
 
+
   const startNewGame = async (isComputerFirst: boolean) => {
     try {
       setGameLoading(true);
-      setShowStartModal(false);
+      // setShowStartModal(false);
 
       // Start a new game
       await gameService.startGame(isComputerFirst);
@@ -147,35 +150,35 @@ const TicTacToe: React.FC = () => {
     );
   };
 
-  const renderGameInfo = () => {
-    if (!gameSession) return null;
+  // const renderGameInfo = () => {
+  //   if (!gameSession) return null;
 
-    // Determine user's symbol based on who went first
-    const userSymbol = gameSession.isComputerFirst ? "O" : "X";
-    const computerSymbol = gameSession.isComputerFirst ? "X" : "O";
+  //   // Determine user's symbol based on who went first
+  //   const userSymbol = gameSession.isComputerFirst ? "O" : "X";
+  //   const computerSymbol = gameSession.isComputerFirst ? "X" : "O";
     
-    // Determine if it's user's turn
-    const isUserTurn = gameSession.currentPlayer === userSymbol;
-    const turnMessage = isUserTurn ? `Your turn (${userSymbol})` : `Computer's turn (${computerSymbol})`;
+  //   // Determine if it's user's turn
+  //   const isUserTurn = gameSession.currentPlayer === userSymbol;
+  //   const turnMessage = isUserTurn ? `Your turn (${userSymbol})` : `Computer's turn (${computerSymbol})`;
 
-    return (
-      <div className={styles.gameInfo}>
-        <Text strong>You are: {userSymbol}</Text>
-        <Text strong>Computer is: {computerSymbol}</Text>
-        <Text strong>Current Player: {gameSession.currentPlayer}</Text>
-        <Text>{turnMessage}</Text>
-        <Text>
-          Game State: {gameSession.gameState.isOver ? "Game Over" : "In Progress"}
-        </Text>
-        {gameSession.gameState.winner && (
-          <Text type="success">Winner: {gameSession.gameState.winner}</Text>
-        )}
-        {gameSession.gameState.isDraw && (
-          <Text type="warning">It's a draw!</Text>
-        )}
-      </div>
-    );
-  };
+  //   return (
+  //     <div className={styles.gameInfo}>
+  //       <Text strong>You are: {userSymbol}</Text>
+  //       <Text strong>Computer is: {computerSymbol}</Text>
+  //       <Text strong>Current Player: {gameSession.currentPlayer}</Text>
+  //       <Text>{turnMessage}</Text>
+  //       <Text>
+  //         Game State: {gameSession.gameState.isOver ? "Game Over" : "In Progress"}
+  //       </Text>
+  //       {gameSession.gameState.winner && (
+  //         <Text type="success">Winner: {gameSession.gameState.winner}</Text>
+  //       )}
+  //       {gameSession.gameState.isDraw && (
+  //         <Text type="warning">It's a draw!</Text>
+  //       )}
+  //     </div>
+  //   );
+  // };
 
   const renderStartGameButtons = () => {
     if (gameSession && !gameSession.gameState.isOver) return null;
@@ -217,88 +220,108 @@ const TicTacToe: React.FC = () => {
 
   return (
     <>
-    <Navbar/>
-    <div className={styles.container}>
-      {contextHolder}
-      <Card className={styles.gameCard}>
-        <div className={styles.header}>
-          <Title level={2}>Tic Tac Toe</Title>
-          <Button
-            icon={<PlusOutlined />}
-            onClick={() => setShowStartModal(true)}
-            loading={gameLoading}
-            disabled={gameLoading}
-          >
-            Start New Game
-          </Button>
-        </div>
+      <Navbar />
+      <div className={styles.container}>
+        {contextHolder}
+        <Card className={styles.gameCard}>
+          <div className={styles.header}>
+            <Title level={2}>Tic Tac Toe</Title>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <Button
+                icon={<DashboardOutlined />}
+                onClick={() => navigate("/app")}
+                type="default"
+              >
+                Dashboard
+              </Button>
+              {/* <Button
+                icon={<PlusOutlined />}
+                onClick={() => setShowStartModal(true)}
+                loading={gameLoading}
+                disabled={gameLoading}
+              >
+                Start New Game
+              </Button> */}
+            </div>
+          </div>
 
-        {renderStartGameButtons()}
+          {renderStartGameButtons()}
 
-        {gameSession && (
-          <>
-            {renderGameInfo()}
-            {renderBoard()}
+          {gameSession && (
+            <>
+              {/* {renderGameInfo()} */}
+              {renderBoard()}
 
-            {gameSession.gameState.isOver && (
+              {/* 254 to 262 is new code */}
               <div className={styles.gameOverSection}>
-                <Button
-                  type="primary"
-                  onClick={() => setGameSession(null)}
-                  size="large"
-                >
-                  Start New Game
-                </Button>
-              </div>
-            )}
-          </>
-        )}
+                  <Button
+                    type="primary"
+                    onClick={() => setGameSession(null)}
+                    size="large"
+                  >
+                    Start New Game
+                  </Button>
+                </div>
 
-        {gameLoading && (
-          <div className={styles.loadingOverlay}>
-            <Spin size="large" />
-            <Text>Processing move...</Text>
-          </div>
-        )}
-      </Card>
+              {/* {gameSession.gameState.isOver && (
+                <div className={styles.gameOverSection}>
+                  <Button
+                    type="primary"
+                    onClick={() => setGameSession(null)}
+                    size="large"
+                  >
+                    Start New Game
+                  </Button>
+                </div>
+              )} */}
+            </>
+          )}
 
-      {/* Start New Game Modal */}
-      <Modal
-        title="Start New Game"
-        open={showStartModal}
-        onCancel={() => setShowStartModal(false)}
-        footer={null}
-        centered
-      >
-        <div style={{ textAlign: "center", padding: "20px 0" }}>
-          <Text
-            style={{ fontSize: "16px", marginBottom: "20px", display: "block" }}
-          >
-            Who should go first?
-          </Text>
-          <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
-            <Button
-              type="primary"
-              size="large"
-              onClick={() => startNewGame(false)}
-              loading={gameLoading}
-              disabled={gameLoading}
+          {/* {gameLoading && (
+            <div className={styles.loadingOverlay}>
+              <Spin size="large" />
+              <Text>Processing move...</Text>
+            </div>
+          )} */}
+        </Card>
+
+        {/* Start New Game Modal */}
+        {/* <Modal
+          title="Start New Game"
+          open={showStartModal}
+          onCancel={() => setShowStartModal(false)}
+          footer={null}
+          centered
+        >
+          <div style={{ textAlign: "center", padding: "20px 0" }}>
+            <Text
+              style={{ fontSize: "16px", marginBottom: "20px", display: "block" }}
             >
-              I Go First (X)
-            </Button>
-            <Button
-              type="default"
-              size="large"
-              onClick={() => startNewGame(true)}
-              loading={gameLoading}
-              disabled={gameLoading}
-            >
-              Computer Goes First (X)
-            </Button>
+              Who should go first?
+            </Text>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+              <Button
+                type="primary"
+                size="large"
+                onClick={() => startNewGame(false)}
+                loading={gameLoading}
+                disabled={gameLoading}
+              >
+                I Go First (X)
+              </Button>
+              <Button
+                type="default"
+                size="large"
+                onClick={() => startNewGame(true)}
+                loading={gameLoading}
+                disabled={gameLoading}
+              >
+                Computer Goes First (X)
+              </Button>
+            </div>
           </div>
-        </div>
-      </Modal>
-    </div>
+        </Modal> */}
+      </div>
     </>
   );
 };

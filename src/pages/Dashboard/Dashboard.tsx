@@ -6,7 +6,10 @@ import { logout } from "../../store/slices/authSlice";
 import styles from "./dashboard.module.scss";
 import { useEffect } from "react";
 import { Navbar } from "../../components/Navbar";
-import { Spin } from "antd";
+import { Spin, Card, Typography, Row, Col, Statistic, Button } from "antd";
+import { TrophyOutlined, CloseCircleOutlined, MinusOutlined, PlayCircleOutlined } from "@ant-design/icons";
+
+const { Title } = Typography;
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -35,14 +38,61 @@ const Dashboard = () => {
       <div className={styles.dashboard}>
         <Spin spinning={isLoading} fullscreen />
         {isSuccess && data?.stats && (
-          <div>
-            <h1>Game Statistics</h1>
-            <p>Wins: {data.stats.wins}</p>
-            <p>Losses: {data.stats.losses}</p>
-            <p>Draws: {data.stats.draws}</p>
-          </div>
+          <Card className={styles.statsCard}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <Title level={2} style={{ margin: 0 }}>
+                Game Statistics
+              </Title>
+              <Button
+                type="default"
+                // icon={<PlayCircleOutlined />}
+                onClick={() => navigate("/tic-tac-toe")}
+                size="large"
+              >
+                Play
+              </Button>
+            </div>
+            <Row gutter={[16, 16]} justify="center">
+              <Col xs={24} sm={8}>
+                <Card>
+                  <Statistic
+                    title="Wins"
+                    value={data.stats.wins}
+                    // prefix={<TrophyOutlined style={{ color: '#52c41a' }} />}
+                    valueStyle={{ color: '#52c41a' }}
+                  />
+                </Card>
+              </Col>
+              <Col xs={24} sm={8}>
+                <Card>
+                  <Statistic
+                    title="Losses"
+                    value={data.stats.losses}
+                    // prefix={<CloseCircleOutlined style={{ color: '#ff4d4f' }} />}
+                    valueStyle={{ color: '#ff4d4f' }}
+                  />
+                </Card>
+              </Col>
+              <Col xs={24} sm={8}>
+                <Card>
+                  <Statistic
+                    title="Draws"
+                    value={data.stats.draws}
+                    // prefix={<MinusOutlined style={{ color: '#faad14' }} />}
+                    valueStyle={{ color: '#faad14' }}
+                  />
+                </Card>
+              </Col>
+            </Row>
+          </Card>
         )}
-        {isError && <h1>Error</h1>}
+        {isError && (
+          <Card>
+            <Title level={3} style={{ textAlign: 'center', color: '#ff4d4f' }}>
+              Error loading statistics
+            </Title>
+          </Card>
+        )}
       </div>
     </>
   );
