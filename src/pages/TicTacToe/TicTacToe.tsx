@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Button, Card, Typography, notification, Spin } from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
+import { Button, Card, Typography, notification, Spin, Modal } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import { gameService } from "../../services/game-service";
 import { GameSession } from "../../types/game.type";
 import styles from "./ticTacToe.module.scss";
@@ -8,10 +8,10 @@ import styles from "./ticTacToe.module.scss";
 const { Title, Text } = Typography;
 
 const TicTacToe: React.FC = () => {
-
   const [gameSession, setGameSession] = useState<GameSession | null>(null);
   const [loading, setLoading] = useState(false);
   const [gameLoading, setGameLoading] = useState(false);
+  const [showStartModal, setShowStartModal] = useState(false);
   const [api, contextHolder] = notification.useNotification();
 
   // Load current game on component mount
@@ -33,6 +33,23 @@ const TicTacToe: React.FC = () => {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const startNewGame = async (isComputerFirst: boolean) => {
+    try {
+      setGameLoading(true);
+      setShowStartModal(false);
+      // Start a new game with selected option
+      await gameService.startGame(isComputerFirst);
+      // Get the current game state
+      const response = await gameService.getCurrentGame();
+      setGameSession(response.gameSession);
+      showSuccess("New game started!", `Game started with ${isComputerFirst ? 'computer' : 'you'} going first`);
+    } catch (error: any) {
+      showError("Failed to start new game", error.message);
+    } finally {
+      setGameLoading(false);
     }
   };
 
@@ -183,11 +200,12 @@ const TicTacToe: React.FC = () => {
         <div className={styles.header}>
           <Title level={2}>Tic Tac Toe</Title>
           <Button 
-            icon={<ReloadOutlined />} 
-            onClick={loadCurrentGame}
-            loading={loading}
+            icon={<PlusOutlined />} 
+            onClick={() => setShowStartModal(true)}
+            loading={gameLoading}
+            disabled={gameLoading}
           >
-            Refresh
+            Start New Game
           </Button>
         </div>
 
@@ -219,6 +237,41 @@ const TicTacToe: React.FC = () => {
           </div>
         )}
       </Card>
+
+      {/* Start New Game Modal */}
+      <Modal
+        title="Start New Game"
+        open={showStartModal}
+        onCancel={() => setShowStartModal(false)}
+        footer={null}
+        centered
+      >
+        <div style={{ textAlign: 'center', padding: '20px 0' }}>
+          <Text style={{ fontSize: '16px', marginBottom: '20px', display: 'block' }}>
+            Who should go first?
+          </Text>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+            <Button 
+              type="primary" 
+              size="large"
+              onClick={() => startNewGame(false)}
+              loading={gameLoading}
+              disabled={gameLoading}
+            >
+              I Go First (X)
+            </Button>
+            <Button 
+              type="default" 
+              size="large"
+              onClick={() => startNewGame(true)}
+              loading={gameLoading}
+              disabled={gameLoading}
+            >
+              Computer Goes First (O)
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
