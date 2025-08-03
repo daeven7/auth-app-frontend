@@ -6,44 +6,43 @@ import { GameSession } from "../../types/game.type";
 import styles from "./ticTacToe.module.scss";
 import { Navbar } from "../../components/Navbar";
 import { useNavigate } from "react-router-dom";
+import { useGetCurrentGame } from "../../hooks/game";
+import { useQueryClient } from "@tanstack/react-query";
 
 const { Title } = Typography;
 
 const TicTacToe: React.FC = () => {
   const navigate = useNavigate();
-  const [gameSession, setGameSession] = useState<GameSession | null>(null);
-  const [loading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
   const [gameLoading, setGameLoading] = useState(false);
   const [api, contextHolder] = notification.useNotification();
 
-  useEffect(() => {
-    loadCurrentGame();
-  }, []);
+  const { 
+    data: gameData, 
+    isLoading, 
+    isError, 
+    error,
+    refetch 
+  } = useGetCurrentGame();
 
-  const loadCurrentGame = async () => {
-    try {
-      setLoading(true);
-      const response = await gameService.getCurrentGame();
-      setGameSession(response.gameSession);
-    } catch (error: any) {
-      if (error.message.includes("No active game session")) {
-        setGameSession(null);
-      } else {
-        showError("Failed to load game", error.message);
+  const gameSession = gameData?.gameSession || null;
+
+  useEffect(() => {
+    if (isError && error) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to load game";
+      if (!errorMessage.includes("No active game session")) {
+        showError("Failed to load game", errorMessage);
       }
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [isError, error]);
 
   const startNewGame = async (isComputerFirst: boolean) => {
     try {
       setGameLoading(true);
       await gameService.startGame(isComputerFirst);
 
-      // Get the current game state (this will include computer's move if computer went first)
-      const response = await gameService.getCurrentGame();
-      setGameSession(response.gameSession);
+      // Refetch the current game to get the updated state
+      await refetch();
 
       showSuccess(
         "New game started!",
@@ -75,7 +74,9 @@ const TicTacToe: React.FC = () => {
     try {
       setGameLoading(true);
       const response = await gameService.makeMove(row, col);
-      setGameSession(response.gameSession);
+      
+      // Update the query cache with the new game state
+      queryClient.setQueryData(['CURRENT_GAME'], response);
 
       if (response.gameSession.gameState.isOver) {
         if (response.gameSession.gameState.winner) {
@@ -186,7 +187,7 @@ const TicTacToe: React.FC = () => {
   return (
     <>
       <Navbar />
-      {loading && (
+      {isLoading && (
         <div className={styles.container}>
           <Spin size="large" />
         </div>
@@ -216,7 +217,10 @@ const TicTacToe: React.FC = () => {
               <div className={styles.gameOverSection}>
                 <Button
                   type="primary"
-                  onClick={() => setGameSession(null)}
+                  onClick={() => {
+                    // Clear the game session by invalidating the query
+                    queryClient.setQueryData(['CURRENT_GAME'], null);
+                  }}
                   size="large"
                 >
                   Start New Game

@@ -18,6 +18,7 @@ export const ENDPOINTS = {
 
 export const QUERY_KEYS = {
   DASHBOARD_DATA: "DASHBOARD_DATA",
+  CURRENT_GAME: "CURRENT_GAME",
 };
 
 export const MESSAGES = {
