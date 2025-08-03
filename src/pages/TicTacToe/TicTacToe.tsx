@@ -2,12 +2,12 @@ import React, { useState, useEffect } from "react";
 import { Button, Card, Typography, notification, Spin } from "antd";
 import { DashboardOutlined } from "@ant-design/icons";
 import { gameService } from "../../services/game-service";
-import { GameSession } from "../../types/game.type";
 import styles from "./ticTacToe.module.scss";
 import { Navbar } from "../../components/Navbar";
 import { useNavigate } from "react-router-dom";
 import { useGetCurrentGame } from "../../hooks/game";
 import { useQueryClient } from "@tanstack/react-query";
+import { CONSTANTS } from "../../utils/constants.utils";
 
 const { Title } = Typography;
 
@@ -200,7 +200,7 @@ const TicTacToe: React.FC = () => {
             <div style={{ display: "flex", gap: "8px" }}>
               <Button
                 icon={<DashboardOutlined />}
-                onClick={() => navigate("/app")}
+                onClick={() => navigate(CONSTANTS.GAME_STATS_PAGE)}
                 type="default"
               >
                 Dashboard

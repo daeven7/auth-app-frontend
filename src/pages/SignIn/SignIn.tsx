@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { signIn, clearError } from "../../store/slices/authSlice";
 import { AppUtils } from "../../utils/app.utils";
 import { ALERT_TYPE } from "../../types/alert.type";
+import { CONSTANTS } from "../../utils/constants.utils";
 
 const { Text } = Typography;
 
@@ -21,7 +22,7 @@ const SignInPage: React.FC = () => {
     // Only redirect to /app if we're on the sign-in page and authenticated
     console.log("isAuthenticated in sigin page", isAuthenticated);
     if (isAuthenticated && location.pathname === "/") {
-      navigate("/app");
+      navigate(CONSTANTS.GAME_STATS_PAGE);
     }
   }, [isAuthenticated, navigate, location.pathname]);
 
@@ -39,9 +40,8 @@ const SignInPage: React.FC = () => {
   const onFinish = async (values: any) => {
     try {
       await dispatch(signIn(values)).unwrap();
-      // Navigation will be handled by the useEffect watching isAuthenticated
     } catch (e: any) {
-      // Error is handled by the useEffect above
+      console.log("error in signin page", e);
     }
   };
 

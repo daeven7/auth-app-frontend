@@ -3,15 +3,14 @@ import { AxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { logout } from "../../store/slices/authSlice";
-import styles from "./dashboard.module.scss";
+import styles from "./gameStats.module.scss";
 import { useEffect } from "react";
 import { Navbar } from "../../components/Navbar";
 import { Spin, Card, Typography, Row, Col, Statistic, Button } from "antd";
-import { TrophyOutlined, CloseCircleOutlined, MinusOutlined, PlayCircleOutlined } from "@ant-design/icons";
-
+import { CONSTANTS } from "../../utils/constants.utils";
 const { Title } = Typography;
 
-const Dashboard = () => {
+const GameStats = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { isAuthenticated } = useAppSelector((state) => state.auth);
@@ -19,15 +18,13 @@ const Dashboard = () => {
   const { data, isSuccess, isLoading, isError, error } = useGetData(
     Boolean(isAuthenticated)
   );
-
-  console.log("data in dashboard", data);
   
   useEffect(() => {
     if (isError) {
       let e = error as AxiosError;
       if (e?.response?.status == 401) {
         dispatch(logout());
-        navigate("/");
+        navigate(CONSTANTS.SIGN_IN_PAGE);
       }
     }
   }, [isError, error, dispatch, navigate]);
@@ -45,8 +42,7 @@ const Dashboard = () => {
               </Title>
               <Button
                 type="default"
-                // icon={<PlayCircleOutlined />}
-                onClick={() => navigate("/tic-tac-toe")}
+                onClick={() => navigate(CONSTANTS.TIC_TAC_TOE_PAGE)}
                 size="large"
               >
                 Play
@@ -58,7 +54,6 @@ const Dashboard = () => {
                   <Statistic
                     title="Wins"
                     value={data.stats.wins}
-                    // prefix={<TrophyOutlined style={{ color: '#52c41a' }} />}
                     valueStyle={{ color: '#52c41a' }}
                   />
                 </Card>
@@ -68,7 +63,6 @@ const Dashboard = () => {
                   <Statistic
                     title="Losses"
                     value={data.stats.losses}
-                    // prefix={<CloseCircleOutlined style={{ color: '#ff4d4f' }} />}
                     valueStyle={{ color: '#ff4d4f' }}
                   />
                 </Card>
@@ -78,7 +72,6 @@ const Dashboard = () => {
                   <Statistic
                     title="Draws"
                     value={data.stats.draws}
-                    // prefix={<MinusOutlined style={{ color: '#faad14' }} />}
                     valueStyle={{ color: '#faad14' }}
                   />
                 </Card>
@@ -98,4 +91,4 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+export default GameStats;

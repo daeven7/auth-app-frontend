@@ -1,5 +1,4 @@
 import api from "../config/axiosConfig";
-import { ENDPOINTS } from "../utils/constants.utils";
 
 export type GameStatsResponse = {
   stats: {
@@ -13,9 +12,6 @@ export type GameStatsResponse = {
 
 export const dashboardService = {
   getData: async (): Promise<string> => {
-    // const { data } = await api.get<void>(ENDPOINTS.GET_DASHBOARD_DATA);
-    // return data;
-    // return "Hello World";
     let data="hello world";
     return data;
   },

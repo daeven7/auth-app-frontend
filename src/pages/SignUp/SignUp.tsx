@@ -7,6 +7,7 @@ import { signUp, clearError } from "../../store/slices/authSlice";
 import { AppUtils } from "../../utils/app.utils";
 import { ALERT_TYPE } from "../../types/alert.type";
 import { Typography } from "antd";
+import { CONSTANTS } from "../../utils/constants.utils";
 
 const { Text } = Typography;
 
@@ -19,7 +20,7 @@ const SignUpPage: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/app");
+      navigate(CONSTANTS.GAME_STATS_PAGE);
     }
   }, [isAuthenticated, navigate]);
 
@@ -37,9 +38,9 @@ const SignUpPage: React.FC = () => {
   const onFinish = async (values: any) => {
     try {
       await dispatch(signUp(values)).unwrap();
-      navigate("/app");
+      navigate(CONSTANTS.SIGN_IN_PAGE);
     } catch (e: any) {
-      // Error is handled by the useEffect above
+      console.log("error in signup page", e);
     }
   };
 
