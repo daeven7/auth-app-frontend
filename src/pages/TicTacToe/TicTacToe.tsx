@@ -208,7 +208,7 @@ const TicTacToe: React.FC = () => {
             </div>
           </div>
 
-          {renderStartGameButtons()}
+          {!gameSession && renderStartGameButtons()}
 
           {gameSession && (
             <>
