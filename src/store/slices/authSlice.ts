@@ -12,7 +12,6 @@ interface AuthState {
   error: string | null;
 }
 
-// Check if tokens exist to determine initial authentication state
 const hasAccessToken = localStorage.getItem(CONSTANTS.ACCESS_TOKEN_NAME);
 const hasRefreshToken = localStorage.getItem(CONSTANTS.REFRESH_TOKEN_NAME);
 
@@ -25,7 +24,6 @@ const initialState: AuthState = {
   error: null,
 };
 
-// Async thunks
 export const signUp = createAsyncThunk(
   'auth/signUp',
   async (data: SignUpData, { rejectWithValue }) => {
@@ -46,7 +44,6 @@ export const signIn = createAsyncThunk(
     try {
       const response = await api.post<AuthResponse>(ENDPOINTS.SIGN_IN, data);
       
-      // Store tokens in localStorage
       localStorage.setItem(CONSTANTS.ACCESS_TOKEN_NAME, response.data.accessToken);
       localStorage.setItem(CONSTANTS.REFRESH_TOKEN_NAME, response.data.refreshToken);
       
@@ -74,7 +71,6 @@ export const refreshToken = createAsyncThunk(
         refreshToken: currentRefreshToken,
       });
       
-      // Update tokens in localStorage
       localStorage.setItem(CONSTANTS.ACCESS_TOKEN_NAME, response.data.accessToken);
       localStorage.setItem(CONSTANTS.REFRESH_TOKEN_NAME, response.data.refreshToken);
       
@@ -114,7 +110,7 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Sign Up
+    // signUp
     builder
       .addCase(signUp.pending, (state) => {
         state.loading = true;
@@ -130,7 +126,7 @@ const authSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Sign In
+    // signin
     builder
       .addCase(signIn.pending, (state) => {
         state.loading = true;
@@ -148,7 +144,7 @@ const authSlice = createSlice({
         state.error = action.payload as string;
       });
 
-    // Refresh Token
+    // refresh token
     builder
       .addCase(refreshToken.pending, (state) => {
         state.loading = true;
@@ -162,14 +158,14 @@ const authSlice = createSlice({
       .addCase(refreshToken.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
-        // If refresh fails, logout the user
+        // if refresh fails logout user
         state.isAuthenticated = false;
         state.user = null;
         state.accessToken = null;
         state.refreshToken = null;
       });
 
-    // Logout
+    // logout
     builder
       .addCase(logout.pending, (state) => {
         state.loading = true;
@@ -184,7 +180,6 @@ const authSlice = createSlice({
       .addCase(logout.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
-        // Even if logout fails, clear the local state
         state.isAuthenticated = false;
         state.user = null;
         state.accessToken = null;

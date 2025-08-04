@@ -9,7 +9,7 @@ import { useAuthCheck } from "./hooks/useAuthCheck";
 import TicTacToe from "./pages/TicTacToe";
 
 function App() {
-  // Check authentication status on app load
+  
   useAuthCheck();
 
   return (

@@ -41,7 +41,7 @@ const TicTacToe: React.FC = () => {
       setGameLoading(true);
       await gameService.startGame(isComputerFirst);
 
-      // Refetch the current game to get the updated state
+      // refetch to get the updated game state
       await refetch();
 
       showSuccess(
@@ -58,8 +58,8 @@ const TicTacToe: React.FC = () => {
   const makeMove = async (row: number, col: number) => {
     if (!gameSession || gameSession.gameState.isOver) return;
 
-    // Determine if it's user's turn based on currentPlayer
-    // User is "O" when computer goes first, "X" when user goes first
+    // find out if it's user's turn based on currentPlayer
+    // user is "O" when computer goes first, "X" when user goes first
     const isUserTurn =
       gameSession.currentPlayer === (gameSession.isComputerFirst ? "O" : "X");
 
@@ -75,7 +75,7 @@ const TicTacToe: React.FC = () => {
       setGameLoading(true);
       const response = await gameService.makeMove(row, col);
       
-      // Update the query cache with the new game state
+      // update the cache with the new game state
       queryClient.setQueryData(['CURRENT_GAME'], response);
 
       if (response.gameSession.gameState.isOver) {
@@ -114,7 +114,6 @@ const TicTacToe: React.FC = () => {
   const renderCell = (value: string, row: number, col: number) => {
     if (!gameSession) return null;
 
-    // Determine if it's user's turn
     const isUserTurn =
       gameSession.currentPlayer === (gameSession.isComputerFirst ? "O" : "X");
 
@@ -160,7 +159,7 @@ const TicTacToe: React.FC = () => {
             loading={gameLoading}
             disabled={gameLoading}
           >
-            I Go First (X)
+            User Goes First (X)
           </Button>
           <Button
             type="default"
@@ -175,14 +174,6 @@ const TicTacToe: React.FC = () => {
       </div>
     );
   };
-
-  // if (loading) {
-  //   return (
-  //     <div className={styles.container}>
-  //       <Spin size="large" />
-  //     </div>
-  //   );
-  // }
 
   return (
     <>
@@ -218,7 +209,7 @@ const TicTacToe: React.FC = () => {
                 <Button
                   type="primary"
                   onClick={() => {
-                    // Clear the game session by invalidating the query
+                    // clear the game session by invalidating the query
                     queryClient.setQueryData(['CURRENT_GAME'], null);
                   }}
                   size="large"

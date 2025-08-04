@@ -1,9 +1,6 @@
 import api from "../config/axiosConfig";
 import { 
-  StartGameRequest, 
-  MakeMoveRequest, 
   GameResponse, 
-  GameErrorResponse 
 } from "../types/game.type";
 
 export const gameService = {

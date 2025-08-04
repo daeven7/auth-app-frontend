@@ -6,7 +6,6 @@ import { Spin } from "antd";
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const { isAuthenticated, loading } = useAppSelector((state) => state.auth);
   
-  // Show loading spinner while authentication is being checked
   if (loading) {
     return (
       <div style={{ 
@@ -20,9 +19,7 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
     );
   }
   
-  console.log("ProtectedRoute - isAuthenticated:", isAuthenticated);
   if (!isAuthenticated) {
-    // user is not authenticated
     console.log("user is not authenticated");
     return <Navigate to="/" replace />;
   }

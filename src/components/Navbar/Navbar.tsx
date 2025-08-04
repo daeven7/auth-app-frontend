@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Layout, Button, notification } from "antd";
-import { UserOutlined, LogoutOutlined } from "@ant-design/icons";
+import { LogoutOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { logout, clearError } from "../../store/slices/authSlice";
@@ -12,7 +12,7 @@ const { Header } = Layout;
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user, loading, error } = useAppSelector((state) => state.auth);
+  const { loading, error } = useAppSelector((state) => state.auth);
 
   const [api, contextHolder] = notification.useNotification();
 
@@ -32,7 +32,7 @@ const Navbar: React.FC = () => {
       await dispatch(logout()).unwrap();
       navigate("/");
     } catch (e: any) {
-      // Error is handled by the useEffect above
+      console.log(error)
     }
   };
 
@@ -51,9 +51,6 @@ const Navbar: React.FC = () => {
             >
               Logout
             </Button>
-            {/* <Button icon={<UserOutlined />} className={styles.navBarButton}>
-              {user?.email || "User"}
-            </Button> */}
           </div>
         </div>
       </Header>

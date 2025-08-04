@@ -28,11 +28,10 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     
-    // Don't attempt token refresh for authentication endpoints
+    // we don't attempt token refresh for authentication endpoints
     const isAuthEndpoint = originalRequest.url?.includes('/auth/login') || 
                           originalRequest.url?.includes('/auth/register');
     
-    // Handle both 401 and 403 for token refresh (some backends return 403 for expired tokens)
     if ((error.response?.status === 401 || error.response?.status === 403) && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
 
@@ -40,7 +39,6 @@ api.interceptors.response.use(
         const refreshToken = localStorage.getItem(CONSTANTS.REFRESH_TOKEN_NAME);
         
         if (!refreshToken) {
-          // No refresh token available, redirect to login
           window.location.href = '/';
           return Promise.reject(error);
         }
@@ -59,7 +57,7 @@ api.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return axios(originalRequest);
       } catch (refreshError) {
-        // Refresh failed, clear tokens and redirect to login
+        
         localStorage.removeItem(CONSTANTS.ACCESS_TOKEN_NAME);
         localStorage.removeItem(CONSTANTS.REFRESH_TOKEN_NAME);
         window.location.href = '/';

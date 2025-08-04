@@ -4,7 +4,6 @@ import {
   SignUpData, 
   AuthResponse, 
   SignUpResponse, 
-  RefreshTokenRequest,
   RefreshTokenResponse 
 } from "../types/auth.type";
 import { CONSTANTS, ENDPOINTS, MESSAGES } from "../utils/constants.utils";
@@ -35,7 +34,6 @@ export const authService = {
         }
       );
       
-      // Store tokens in localStorage
       localStorage.setItem(CONSTANTS.ACCESS_TOKEN_NAME, data.accessToken);
       localStorage.setItem(CONSTANTS.REFRESH_TOKEN_NAME, data.refreshToken);
       
@@ -56,7 +54,6 @@ export const authService = {
         }
       );
       
-      // Update tokens in localStorage
       localStorage.setItem(CONSTANTS.ACCESS_TOKEN_NAME, data.accessToken);
       localStorage.setItem(CONSTANTS.REFRESH_TOKEN_NAME, data.refreshToken);
       
